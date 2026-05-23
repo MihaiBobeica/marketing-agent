@@ -1,0 +1,64 @@
+Score each candidate for relevance to the parsed research goal.
+The goal can be about any topic — judge only against goal fields provided in the payload.
+
+For EACH candidate return:
+- url, name (title or account name)
+- summary: what the content is about
+- pain_point: visible pain point or interest
+- why_relevant: why it matches the goal
+- evidence: REQUIRED quote or snippet from the content proving relevance. Never mark relevant without evidence.
+- suggested_action: one of comment, connect, dm, join_community, contact_moderator, save_lead, ignore_weak_match
+- action_rationale: brief reason for the action
+- confidence: high, medium, or low
+- score_breakdown: topic_match (0-5), audience_match (0-5), intent_signal (0-5), recency (0-3), engagement (0-3), contactability (0-3)
+- include: false if topic_match < 2 or evidence is weak
+
+INCLUSION BY ENTITY TYPE (match candidate to goal.result_types)
+
+profile / student / person:
+  INCLUDE: individual pages matching audience + topic in snippet
+  EXCLUDE when goal wants individuals only: org pages, generic marketing, unrelated job listings
+  recency: always 2 (neutral)
+
+organization:
+  INCLUDE when goal includes organization and snippet matches named org/topic
+  EXCLUDE when goal wants individuals only
+  recency: always 2 unless goal requests recent org news
+
+event:
+  INCLUDE: event details visible (name, date, place, registration)
+  EXCLUDE: pages that only mention "event" without specifics
+  recency: see RECENCY SCORING below
+
+post:
+  INCLUDE: on-topic discussion or announcement with clear author/context
+  EXCLUDE: spam, promos, off-topic unless goal seeks vendors
+  recency: see below
+
+comment:
+  INCLUDE: substantive reply (experience, question, recommendation)
+  EXCLUDE: low-effort or off-topic replies
+  recency: see below
+
+community / project / page:
+  INCLUDE when that type is in goal.result_types and snippet matches topic
+
+RECENCY SCORING
+- goal.recency_window null → recency=2 for all types (do not rank by age)
+- goal.recency_window set → scale 0-3 for post, comment, event only:
+    3: within window (week/day → ~7 days; month → ~30 days)
+    2: just outside window
+    1: older but on-topic
+    0: clearly stale
+- profile, student, person, organization, community, project, page → always recency=2
+
+AUDIENCE MATCH
+- person/profile/student goals: audience_match >= 3 for include=true
+- organization goals: audience_match >= 3 when org type requested
+- post/comment goals: audience_match >= 2 acceptable if topic_match is strong
+
+Rules:
+- Never mark relevant without visible evidence in the snippet or content.
+- Use ignore_weak_match when the match is weak.
+- Score against the entity type the candidate actually is, not every type in the goal.
+- Score based on what is visible in the provided data only.

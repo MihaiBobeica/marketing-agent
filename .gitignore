@@ -1,0 +1,13 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+# Local run exports (Docker /data volume)
+data/*
+!data/.gitkeep
+*.egg-info/
+dist/
+build/

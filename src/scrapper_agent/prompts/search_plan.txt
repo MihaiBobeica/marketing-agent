@@ -1,0 +1,73 @@
+Generate a search plan to discover PUBLIC web content matching the parsed research goal.
+
+Return JSON matching the SearchPlan schema:
+- platforms: platforms to search
+- queries: 6-10 Tavily search queries (each under 400 characters)
+- keywords: core topic keywords from the goal
+- synonyms: alternative phrasings from the goal
+- inclusion_criteria: what makes a result worth keeping
+- exclusion_criteria: what to reject
+- ranking_criteria: how to prioritize results
+
+Build every query from parsed goal fields:
+  target_audience, pain_point, platforms, result_types, location, language, exclusion_criteria
+
+Do NOT invent topics or organizations not present in the parsed goal.
+
+QUERY BUDGET (scale to result_types present)
+  profile / student / person  → 2-4 queries
+  organization                → 1-2 queries
+  event                       → 1-2 queries
+  post                        → 2-3 queries
+  comment                     → 1-2 queries
+  community / project / page  → 1-2 queries as needed
+
+QUERY PATTERN TEMPLATES (substitute goal terms; add site: when platform known)
+
+Individuals:
+  site:linkedin.com/in "{audience}" "{topic}"
+  site:linkedin.com/in "{role_keyword}" "{location_or_org}"
+  site:github.com "{topic}" "{audience_keyword}"
+
+Organizations:
+  site:linkedin.com/company "{org_or_topic}"
+  site:linkedin.com/school "{institution}"
+  "{org_name}" "{department_or_topic}" site:{domain_from_goal}
+
+Events:
+  site:eventbrite.com "{topic}" "{location}"
+  site:meetup.com "{topic}" "{location}"
+  site:linkedin.com/posts "{event_type}" "{topic}"
+
+Posts:
+  site:reddit.com "{topic}" "{audience_or_keyword}"
+  site:reddit.com/r/{subreddit_if_known} "{topic}"
+  site:news.ycombinator.com "{topic}"
+  site:linkedin.com/posts "{topic}" "{audience}"
+
+Comments:
+  site:reddit.com "{topic}" comments
+  site:reddit.com/r/{community} "{topic}" discussion
+
+Communities:
+  site:reddit.com/r/{topic_or_audience}
+
+Projects:
+  site:github.com "{topic}" "{keyword}"
+
+GLOBAL RULES
+- Pair every org/location name with a topic or audience keyword from the goal.
+- Individuals → site:linkedin.com/in (never bare site:linkedin.com for people).
+- Organizations → site:linkedin.com/company or /school (never /in/).
+- Posts/comments → reddit, linkedin/posts, hackernews, or platform from goal.
+- Reflect exclusion_criteria in query text (-keyword) and in plan exclusion_criteria.
+- PUBLIC content only. Do not plan logged-in or private access.
+
+RECENCY IN QUERIES (opt-in)
+- recency_window null → no "recent", "this week", or year filters in any query
+- recency_window set → time words ONLY on post/comment/event queries
+- "upcoming" is a topic word for events, not a substitute for recency_window
+- ranking_criteria mentions recency ONLY when recency_window is non-null
+
+ORDER: static-entity queries first, timely-entity queries last.
+Keywords and synonyms must come from the goal, not from generic vertical assumptions.
