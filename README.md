@@ -1,6 +1,12 @@
 # Research Discovery Agent
 
-Natural-language research goal in → search plan → public-web discovery → LLM-scored ranked results with evidence out.
+Turn a research question into a search plan, discover relevant public-web sources, and rank the results with LLM-generated evidence.
+
+Built as a reusable research pipeline rather than a one-off scraper. It can run from the CLI or expose its workflow through MCP for tools such as Cursor.
+
+## Pipeline
+
+`goal → search plan → public-web discovery → deduplication → LLM scoring → ranked evidence`
 
 ## Requirements
 
@@ -88,16 +94,16 @@ Example: `--time-range week` filters post/comment/event queries when the goal al
 
 Secrets stay in `.env` (`TAVILY_API_KEY`, `OPENAI_API_KEY`). Everything else is set on the command:
 
-| Flag | Description | Default (if omitted) |
-|------|-------------|----------------------|
+| Flag | Description | Default if omitted |
+|------|-------------|--------------------|
 | `--export PATH` | CSV output path | none |
 | `--max-results N` | Max ranked rows | 20 |
 | `--max-queries N` | Search queries to run | 10 |
 | `--results-per-query N` | Tavily hits per query | 5 |
-| `--time-range` | `day`, `week`, `month`, `year` (opt-in) | none |
+| `--time-range` | `day`, `week`, `month`, `year` | none |
 | `--recency-weight N` | Boost newer results when a time window is active | 0 |
 | `--analyze-batch-size N` | Candidates per LLM batch | 5 |
-| `--timeout N` | HTTP timeout (seconds) | 10 |
+| `--timeout N` | HTTP timeout in seconds | 10 |
 | `--no-fetch` | Snippets only, skip page fetch | off |
 | `--model` | LLM model | gpt-4o-mini |
 | `--llm-provider` | `openai` or `anthropic` | openai |
@@ -112,8 +118,8 @@ scrapper-agent run --help
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate   # Windows
-pip install -e ".[dev]"
+.venv\Scripts\activate
+pip install -e "[dev]"
 scrapper-agent run "your goal" --export data/results.csv -v
 scrapper-agent mcp --transport stdio
 ```
@@ -131,13 +137,13 @@ scrapper-agent mcp --transport stdio
 
 ## Architecture
 
-- **LLM:** parse goal, generate search plan, analyze/score candidates
+- **LLM:** parse goal, generate search plan, analyze and score candidates
 - **Code:** Tavily search, public fetch, dedupe, rank, CSV export
 - **Entry points:** Typer CLI (`run`, `mcp`) and Docker Compose
 
 ## Tests
 
 ```bash
-pip install -e ".[dev]"
+pip install -e "[dev]"
 pytest
 ```
