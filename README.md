@@ -119,7 +119,7 @@ scrapper-agent run --help
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
-pip install -e "[dev]"
+pip install -e ".[dev]"
 scrapper-agent run "your goal" --export data/results.csv -v
 scrapper-agent mcp --transport stdio
 ```
@@ -144,6 +144,6 @@ scrapper-agent mcp --transport stdio
 ## Tests
 
 ```bash
-pip install -e "[dev]"
+pip install -e ".[dev]"
 pytest
 ```
